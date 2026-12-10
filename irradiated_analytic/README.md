@@ -140,4 +140,40 @@ sigma T_irr^4(tau) = Q_abs/2 + (3/4) int_0^tau F_X dtau'.
   Beyond Sigma_max the branch is both thermally and viscously unstable.
 * At 20 rg, d ln Mdot/d ln Sigma → −1 and d ln T_c/d ln Sigma → 0− in the radiation-dominated limit. The plots mark
   d ln Mdot/d ln Sigma < 0.
-* Teff–Sigma is Mdot–Sigma remapped through sigma Teff^4 = Q_vis(Mdot) + Q_abs, so its slope has the same sign.
+* Teff–Sigma is not a stability diagram. With sigma Teff^4 = Q_vis(Mdot) + Q_abs it shares turning points with
+  Mdot–Sigma when Q_abs is fixed or grows with Mdot along the curve. But Q_abs enters neither the thermal nor the viscous balance
+  unless it changes the structure. A flat irradiated Teff branch therefore says nothing about stability: at 20 rg in the
+  spectral scheme, Teff flattens while Mdot(Sigma), T_c(Sigma) and the stability are unchanged. Judge stability on
+  Mdot–Sigma and T_c–Sigma; Teff–Sigma describes the emitted flux.
+
+## The spectral scheme as implemented in `mesa_vs` (Tavleev et al. 2023, after Mescheryakov et al. 2011)
+* X-ray field: two-stream (Eddington) solution for each frequency in a slab of column Sigma0 + 2 Sigma_ph, illuminated
+  from both sides by a beam with cos theta = zeta_0.
+  * Absorption is Morrison & McCammon (1983), cold and neutral; scattering is coherent Thomson, kappa_T = 0.34.
+  * The X-ray opacities per gram do not depend on T or rho, so the solution in the column coordinate is exact for that model.
+* Interior (tau_R > 2/3): heating eps = 4 pi rho int kappa_abs J dnu enters dQ/dz = −(viscous) − eps. This is energy-consistent.
+* Boundary at tau_R = 2/3:
+  * Q(z0) = Q_vis + Q_ph and sigma T_ph^4 = sigma Teff^4 + Q_ph, where Q_ph = int H dnu is the net X-ray flux crossing tau_R = 2/3.
+  * P_tot = (2/3) g/kappa and P_gas = P_tot − P_rad(T_ph). Sigma_ph = P_tot/g = (2/3)/kappa.
+* What this boundary drops: the energy absorbed above tau_R = 2/3, F_X(0) − Q_ph, enters neither T_ph nor Q.
+  * In effect it is treated like albedo, a weight of 0. In grey radiative equilibrium the weight is 1/2:
+    sigma T_ph^4 = sigma Teff^4 + Q_top/2 + (3/4) int_0^{2/3} F_X dtau, which equals the code value only if nothing is absorbed above 2/3.
+  * For grazing soft X-rays almost everything is absorbed above, so the code's coupling is a lower bound
+    (Q_couple/Q_inc = 0.005–0.13 here). Grey coupling gives 0.42–0.49 and the simple scheme gives 1, an upper bound with no albedo.
+  * Most of the gap between the code's spectral scheme and the simple scheme comes from this boundary, not from the X-ray transfer.
+* Other limitations of the original:
+  * The cross-section is defined only for 0.03–10 keV (`sigma_d_nu` has no branch outside), so the penetrating E > 10 keV
+    photons cannot be included.
+  * The gas is treated as neutral at any T. This overestimates soft X-ray absorption in hot, ionised photospheres
+    (T ≳ 1e5–1e6 K, i.e. inner discs).
+  * There is no Compton heating or cooling.
+  * The reprocessed flux exerts no radiation force, so the local Eddington limit of the heated layer is not seen.
+  * P_gas = (2/3) g/kappa − P_rad gives P_gas < 0 when the electron-scattering Eddington ratio at the photosphere is ≳ 1/2.
+  * The absolute tolerance of 1e-7 on P_ph fails at large pressures.
+  * These matter little for the gas-pressure-dominated outer discs at ~1e4 K that the scheme was built for, except the dropped top-layer energy.
+  * In the outer disc the dropped energy sets T_irr near the hydrogen-ionisation temperature: (0.48/0.01)^{1/4} ≈ 2.6 in T_irr for a soft spectrum.
+* `irr_analytic.BellLinSpectral` keeps the transfer and the interior heating. It changes:
+  * the photospheric integration (`coupling='code'` or `'grey'`, optional force);
+  * the column Sigma_ph;
+  * the cross-section above 10 keV, with optional Compton heating;
+  * the tolerances.
