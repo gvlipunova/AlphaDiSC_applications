@@ -1,0 +1,7 @@
+# large or regenerable outputs: rerun run_grid.py / xray_budget.py radial / scurve.py
+output/vertical_profiles.json
+output/xray/profiles.json
+output/scurve_parts/
+output/*.pdf
+output/xray/*.pdf
+*.log

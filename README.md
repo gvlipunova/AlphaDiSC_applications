@@ -16,6 +16,7 @@ the analytical and tabular MESA equations of state (EoS) and opacities.
    * [Vertical and radial profile calculation, S-curves](#vertical-and-radial-profile-calculation-s-curves)
    * [Physical background](#physical-background)
    * [Calculation tips and tricks](#calculation-tips-and-tricks)
+   * [Application: irradiated disc with analytic opacities](#application-irradiated-disc-with-analytic-opacities)
    * [BibTeX](#bibtex)
 
 ## Installation
@@ -657,6 +658,17 @@ In this case we recommend calculating such 'bad' regions again, but vise versa f
 
 When calculating the profile and S-curve of a disc with irradiation scheme (ii), a discontinuity (gap) in the instability region may occur, resulting in a lack of smooth transition between the 'hot' and 'cold' stable disc regions. This can be identified by code convergence failure after the 'hot' stable disc region, leading to all corresponding points being labeled as 'Non-converged_fits'. To address this, simply calculate the 'cold' region using different 'z0r' and 'Sigma0_par' (and potentially 'P_ph_0') initial guesses.
 
+
+## Application: irradiated disc with analytic opacities
+
+[`irradiated_analytic/`](irradiated_analytic/README.md) contains scripts for a 10 M_sun black hole at
+r = 10–1000 r_g, Mdot = 0.1 Mdot_Edd, alpha = 0.1, with Bell & Lin (1994) opacities and the central
+X-ray irradiation Q_irr = C cos(theta) Mdot c^2/(4 pi r^2). They run without MESA (`mesa2py` is stubbed). Contents:
+* radial and vertical structure with the simple and the spectral (Mescheryakov et al. 2011) irradiation schemes;
+* S-curves at 10–1000 r_g, including fixed irradiation fluxes;
+* the X-ray energy budget of the spectral scheme: how much of the flux reaches the photosphere for soft and hard spectra,
+  a grey-Eddington alternative coupling and the local Eddington limit of the heated layer;
+* an estimate of radial advection, and analytic estimates of the photospheric column and of the instability criteria.
 
 ## BibTeX
 ```bibtex
