@@ -61,6 +61,17 @@ cutoff PL Γ = 1.7, E_c = 100 keV (0.1–300 keV), with and without Compton heat
 * `NPROC` (environment variable, default 8) sets the number of processes in `run_grid.py`, `scurve.py` and `xray_budget.py`.
   `xray_budget.py scurve <spectrum> [couplings] [Q list]`, e.g. `... scurve bb1keV greyNF 1e22`.
 
+## Compton skin, X-ray albedo and thermalisation at grazing incidence (Paper II, Appendix app:skin)
+Results are in gvlipunova/1543-corona, `notes/disc_skin/disc_skin_grazing.tex`.
+* `skin_mc.py`: Monte Carlo reflection of a grazing beam by a Thomson slab of vertical depth tau_s on a Lambert base of
+  albedo A_b. `python3 skin_mc.py [run]` prints the skin base (Xi = Xi_crit) and A_skin against L_X/L_Edd (Table O.3).
+  `run` recomputes the albedo grid into `output/xray/skin_mc.json` (a few minutes).
+  Result: A_skin ≈ 0.5 (1 − exp(−tau_s/cos theta)), i.e. ≈ 0.4–0.5 for L_X ≳ 0.03 L_Edd.
+* `skin_temperature.py`: Compton + bremsstrahlung (× 1–5 for lines) balance against depth at 10 r_g and 1e5 r_g for the three
+  spectra. It prints the depth with T > 1e7 K and T > 3e7 K (Table O.4).
+* `skin_illustration.py` → `output/xray/skin_illustration.png`: schematic, Xi(Sigma) at 10 r_g and 1e5 r_g, and the skin albedo.
+* `skin_alphadisc.py` → `output/xray/skin_alphadisc.png`: which processes are in the AlphaDiSC spectral scheme.
+
 ## Advection (`advection.py` → `output/advection.json`)
 Q_adv = Sigma v_r <T ds/dr> = −(Mdot/2 pi r^2) <T ds/dln r> (both sides). The radial entropy derivative is taken at
 fixed mass fraction and fixed Mdot from stationary non-irradiated structures at r(1 ∓ 0.02). Gas and radiation
